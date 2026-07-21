@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aiuiauto/schemas/run-result.schema.json",
+  "title": "AIUIAuto Run Result",
+  "type": "object",
+  "required": ["title", "meta", "cases", "footer"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean"]
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/caseResult"
+      }
+    },
+    "captcha_note": {
+      "type": "string"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "screenshots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/screenshot"
+      }
+    },
+    "video": {
+      "type": "string"
+    },
+    "footer": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "status": {
+      "enum": ["成功", "失败", "未执行", "待人工"]
+    },
+    "stepResult": {
+      "type": "object",
+      "required": ["desc", "result"],
+      "additionalProperties": false,
+      "properties": {
+        "desc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "$ref": "#/$defs/status"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "caseResult": {
+      "type": "object",
+      "required": ["id", "name", "result", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^TC[0-9]{3}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "$ref": "#/$defs/status"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stepResult"
+          }
+        },
+        "fail_reason": {
+          "type": "string"
+        },
+        "fail_fix": {
+          "type": "string"
+        },
+        "heal": {
+          "type": "string"
+        }
+      }
+    },
+    "screenshot": {
+      "type": "object",
+      "required": ["path", "caption"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caption": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

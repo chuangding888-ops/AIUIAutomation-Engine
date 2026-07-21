@@ -1,0 +1,4 @@
+interface:
+  display_name: "JSON 用例转 Excel 评审表"
+  short_description: "把结构化 UI 自动化 JSON 用例转换为便于团队评审的 Excel"
+  default_prompt: "使用 $playwright-cli-json-case-to-excel 把这个 JSON 用例转换成 Excel 评审表。"

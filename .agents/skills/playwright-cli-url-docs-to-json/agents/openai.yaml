@@ -1,0 +1,4 @@
+interface:
+  display_name: "页面探索并生成 JSON 用例"
+  short_description: "探索网页语义结构并生成可校验、可执行的 UI 自动化 JSON 用例"
+  default_prompt: "使用 $playwright-cli-url-docs-to-json 探索这个页面并生成结构化 UI 自动化用例。"

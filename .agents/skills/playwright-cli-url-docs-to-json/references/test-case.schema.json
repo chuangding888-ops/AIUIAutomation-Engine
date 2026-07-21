@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aiuiauto/schemas/test-case.schema.json",
+  "title": "AIUIAuto Playwright CLI Test Plan",
+  "type": "object",
+  "required": ["baseUrl", "notes", "cases"],
+  "additionalProperties": false,
+  "properties": {
+    "baseUrl": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "setup": {
+      "$ref": "#/$defs/nonCaptchaSteps"
+    },
+    "cleanup": {
+      "$ref": "#/$defs/nonCaptchaSteps"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "required": ["id", "name", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^TC[0-9]{3}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^TC[0-9]{3}$"
+          }
+        },
+        "steps": {
+          "$ref": "#/$defs/steps",
+          "minItems": 1
+        },
+        "cleanup": {
+          "$ref": "#/$defs/nonCaptchaSteps"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "nonCaptchaSteps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonCaptchaStep"
+      }
+    },
+    "nonCaptchaStep": {
+      "type": "object",
+      "required": ["desc"],
+      "additionalProperties": false,
+      "properties": {
+        "desc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cmd": {
+          "type": "string",
+          "pattern": "^playwright-cli\\.cmd(?:\\s|$)"
+        },
+        "envFill": {
+          "$ref": "#/$defs/envFill"
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["cmd"]
+        },
+        {
+          "required": ["envFill"]
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "required": ["desc"],
+      "additionalProperties": false,
+      "properties": {
+        "desc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cmd": {
+          "type": "string",
+          "pattern": "^playwright-cli\\.cmd(?:\\s|$)"
+        },
+        "envFill": {
+          "$ref": "#/$defs/envFill"
+        },
+        "captchaVision": {
+          "$ref": "#/$defs/captchaVision"
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["cmd"]
+        },
+        {
+          "required": ["envFill"]
+        },
+        {
+          "required": ["captchaVision"]
+        }
+      ]
+    },
+    "envFill": {
+      "type": "object",
+      "required": ["locator", "env"],
+      "additionalProperties": false,
+      "properties": {
+        "locator": {
+          "$ref": "#/$defs/locator"
+        },
+        "env": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "submit": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "locator": {
+      "type": "object",
+      "required": ["by", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "enum": ["role", "label", "placeholder", "testId", "text", "selector"]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exact": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "by": {
+                "const": "role"
+              }
+            }
+          },
+          "then": {
+            "required": ["role"]
+          }
+        }
+      ]
+    },
+    "captchaVision": {
+      "type": "object",
+      "required": ["screenshotRef", "screenshotFilename", "fillRef"],
+      "additionalProperties": false,
+      "properties": {
+        "screenshotRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "screenshotFilename": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fillRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "humanFallback": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "baseUrl": "https://sso.test.sexytea2013.com",
+  "notes": "后台密码登录主流程回归。登录页默认展示扫码登录，需先点『密码登录』标签切换到账号/密码/验证码表单。表单含图形验证码（#authCode，图片 #codeUrl 为 base64，点击可刷新），用 captchaVision 步骤识别，复杂验证码暂停人工。成功后应跳转到 redirectUri（https://console.test.sexytea2013.com/web/index）。需要环境变量：ADMIN_USERNAME、ADMIN_PASSWORD（见 .env.ui-auto，由 envFill 安全注入，禁止进入命令字符串）。定位遵循规范 §1.3.1 角色+名称优先；断言遵循 §1.3.4 路由层+元素层。",
+  "cleanup": [
+    { "cmd": "playwright-cli.cmd close", "desc": "无论成功或失败都关闭浏览器会话" }
+  ],
+  "cases": [
+    {
+      "id": "TC001",
+      "name": "密码登录主流程-有效凭据登录成功并跳转控制台",
+      "steps": [
+        { "cmd": "playwright-cli.cmd open \"https://sso.test.xxx.com/login?appId=sexytea-admin&redirectUri=https%3A%2F%2Fconsole.test.sexytea2013.com%2Fweb%2Findex\" --headed", "desc": "有头打开 SSO 登录页，启动浏览器会话" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { await page.getByText('密码登录').waitFor(); }\"", "desc": "等待登录方式标签可见" },
+        { "cmd": "playwright-cli.cmd snapshot --filename=case_files/xxx系统/证据/snapshots/sso-https-sso-test-sexytea2013-com-entry.yaml", "desc": "采集登录页首屏快照（默认扫码登录态）" },
+        { "cmd": "playwright-cli.cmd click \"getByText('密码登录')\"", "desc": "点击『密码登录』标签，从默认扫码登录切换到密码表单" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { await page.getByRole('textbox', { name: '账号' }).waitFor(); }\"", "desc": "等待密码表单账号输入框可见" },
+        { "cmd": "playwright-cli.cmd snapshot --filename=case_files/xxx系统/证据/snapshots/sso-https-sso-test-sexytea2013-com-pwd-form.yaml", "desc": "采集密码登录表单快照" },
+        {
+          "envFill": {
+            "locator": { "by": "role", "role": "textbox", "value": "账号" },
+            "env": "ADMIN_USERNAME"
+          },
+          "desc": "从本机环境变量安全填入账号"
+        },
+        {
+          "envFill": {
+            "locator": { "by": "role", "role": "textbox", "value": "密码" },
+            "env": "ADMIN_PASSWORD"
+          },
+          "desc": "从本机环境变量安全填入密码"
+        },
+        {
+          "captchaVision": {
+            "screenshotRef": "#codeUrl",
+            "screenshotFilename": "case_files/xxx系统/证据/captcha/sso-login-captcha.png",
+            "fillRef": "getByRole('textbox', { name: '验证码' })",
+            "humanFallback": true
+          },
+          "desc": "截取图形验证码(#codeUrl)并识别，填入验证码框；识别不可靠或复杂验证码暂停等待人工输入"
+        },
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '登 录' })\"", "desc": "点击『登 录』按钮提交（按钮文案中间含空格）" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForURL(url => !url.pathname.includes('/login')); }\"", "desc": "等待离开登录路由" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { if (page.url().includes('/login')) throw new Error('仍停留在登录页，登录未成功，当前 ' + page.url()); }\"", "desc": "断言(路由层)已离开登录页——登录成功的最直接信号" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { if (!page.url().includes('console.test.sexytea2013.com')) throw new Error('未跳转到控制台域名，当前 ' + page.url()); }\"", "desc": "断言(路由层)已跳转到 console 控制台域名，符合 redirectUri 预期" },
+        { "cmd": "playwright-cli.cmd snapshot --filename=case_files/xxx系统/证据/snapshots/sso-https-sso-test-sexytea2013-com-after-login.yaml", "desc": "采集登录后控制台首屏快照留证" },
+        { "cmd": "playwright-cli.cmd state-save case_files/xxx系统/证据/敏感/sso-test-sexytea2013-com-auth.json", "desc": "保存登录态 storage，供后续受保护页用例/回归复用" }
+      ]
+    }
+  ]
+}

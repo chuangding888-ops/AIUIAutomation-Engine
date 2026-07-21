@@ -1,0 +1,28 @@
+# 凭据
+.env.ui-auto
+.env.ui-auto.*
+!.env.ui-auto.example
+
+# 浏览器登录态、Cookie 与本地存储
+case_files/**/证据/敏感/
+case_files/**/*-auth.json
+case_files/**/storage-state*.json
+
+# UI 证据可能包含账号、客户信息或内部页面；默认不进入 Git
+case_files/**/证据/capture/
+case_files/**/证据/captcha/
+case_files/**/证据/snapshots/
+
+# 自包含 HTML 可能嵌入截图或录屏
+case_files/**/报告/*-run-report.html
+
+# Playwright CLI 本机会话
+.playwright-cli/
+
+# 录屏通常较大且可能包含敏感页面
+*.webm
+
+# 临时文件
+Thumbs.db
+*.tmp
+*.log

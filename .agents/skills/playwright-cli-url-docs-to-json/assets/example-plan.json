@@ -1,0 +1,107 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "notes": "房间管理 CRUD 回归示例。需要环境变量：ADMIN_USERNAME、ADMIN_PASSWORD。登录态保存在 case_files/房间管理/证据/敏感/。",
+  "setup": [
+    { "cmd": "playwright-cli.cmd open http://localhost:3000/login --headed", "desc": "启动有头浏览器会话" }
+  ],
+  "cleanup": [
+    { "cmd": "playwright-cli.cmd close", "desc": "无论成功或失败都关闭浏览器" }
+  ],
+  "cases": [
+    {
+      "id": "TC001",
+      "name": "房间列表首屏与 URL 校验",
+      "steps": [
+        { "cmd": "playwright-cli.cmd goto http://localhost:3000/rooms", "desc": "进入房间管理页，期望 pathname 为 /rooms" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { await page.getByRole('table').waitFor(); }\"", "desc": "等待列表可见" },
+        { "cmd": "playwright-cli.cmd snapshot --filename=case_files/房间管理/证据/snapshots/rooms-http-localhost-3000-ready.yaml", "desc": "保存房间列表首屏快照" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { if (!page.url().includes('/rooms')) throw new Error('未跳转到 /rooms，当前 ' + page.url()); }\"", "desc": "断言已进入房间管理页" }
+      ]
+    },
+    {
+      "id": "TC002",
+      "name": "按房间号搜索 A101",
+      "steps": [
+        { "cmd": "playwright-cli.cmd goto http://localhost:3000/rooms", "desc": "重置到房间管理列表，避免依赖上一条用例状态" },
+        { "cmd": "playwright-cli.cmd fill \"getByPlaceholder('请输入房间号')\" \"A101\"", "desc": "在筛选区输入房间号 A101" },
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '查询' })\"", "desc": "点击查询触发搜索" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { await page.getByText('A101').first().waitFor({ timeout: 8000 }); }\"", "desc": "断言列表命中 A101" }
+      ]
+    },
+    {
+      "id": "TC004",
+      "name": "无匹配房间号展示暂无数据（负例）",
+      "steps": [
+        { "cmd": "playwright-cli.cmd goto http://localhost:3000/rooms", "desc": "重置到房间管理列表" },
+        { "cmd": "playwright-cli.cmd fill \"getByPlaceholder('请输入房间号')\" \"ZZZ999\"", "desc": "输入不存在的房间号" },
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '查询' })\"", "desc": "点击查询" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { await page.getByText('暂无数据').waitFor({ timeout: 5000 }); }\"", "desc": "断言展示空数据态（负例）" }
+      ]
+    },
+    {
+      "id": "TC006",
+      "name": "新增房间-空提交前端校验",
+      "steps": [
+        { "cmd": "playwright-cli.cmd goto http://localhost:3000/rooms", "desc": "独立进入房间管理列表" },
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '新增房间' })\"", "desc": "打开新增弹窗" },
+        { "cmd": "playwright-cli.cmd snapshot --filename=case_files/房间管理/证据/snapshots/rooms-http-localhost-3000-add-modal.yaml", "desc": "采集新增弹窗快照" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { await page.locator('#webpack-dev-server-client-overlay').evaluate(el => el.remove()).catch(()=>{}); }\"", "desc": "移除开发环境遮罩，避免拦截点击" },
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '提交' })\"", "desc": "不填任何字段直接提交" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { await page.getByText('请输入房间号').waitFor({ timeout: 5000 }); }\"", "desc": "断言出现必填校验提示" }
+      ],
+      "cleanup": [
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '取消' })\"", "desc": "关闭新增弹窗，恢复干净状态" }
+      ]
+    },
+    {
+      "id": "TC007",
+      "name": "新增房间-完整表单提交成功",
+      "steps": [
+        { "cmd": "playwright-cli.cmd goto http://localhost:3000/rooms", "desc": "独立进入房间管理列表" },
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '新增房间' })\"", "desc": "打开新增弹窗" },
+        { "cmd": "playwright-cli.cmd fill \"getByLabel('房间号')\" \"B203\"", "desc": "填入房间号" },
+        { "cmd": "playwright-cli.cmd fill \"getByLabel('楼层')\" \"2\"", "desc": "填入楼层" },
+        { "cmd": "playwright-cli.cmd select \"getByLabel('房型')\" \"标准间\"", "desc": "选择房型下拉" },
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '提交' })\"", "desc": "提交新增表单" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { await page.getByText('新增成功').waitFor({ timeout: 8000 }); }\"", "desc": "断言新增成功提示出现" }
+      ],
+      "cleanup": [
+        { "cmd": "playwright-cli.cmd goto http://localhost:3000/rooms", "desc": "返回房间列表准备清理测试数据" },
+        { "cmd": "playwright-cli.cmd click \"getByRole('row', { name: 'B203' }).getByRole('button', { name: '删除' })\"", "desc": "删除本用例创建的 B203" },
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '确认' })\"", "desc": "确认删除测试数据" }
+      ]
+    },
+    {
+      "id": "TC011",
+      "name": "带验证码登录（captchaVision 示例）",
+      "steps": [
+        { "cmd": "playwright-cli.cmd goto http://localhost:3000/login", "desc": "回到登录页" },
+        {
+          "envFill": {
+            "locator": { "by": "label", "value": "用户名" },
+            "env": "ADMIN_USERNAME"
+          },
+          "desc": "从本机环境变量安全填入管理员用户名"
+        },
+        {
+          "envFill": {
+            "locator": { "by": "label", "value": "密码" },
+            "env": "ADMIN_PASSWORD"
+          },
+          "desc": "从本机环境变量安全填入管理员密码"
+        },
+        {
+          "captchaVision": {
+            "screenshotRef": "getByAltText('验证码')",
+            "screenshotFilename": "case_files/房间管理/证据/captcha/login-captcha.png",
+            "fillRef": "getByPlaceholder('请输入验证码')",
+            "humanFallback": true
+          },
+          "desc": "识别登录验证码并填入，复杂验证码暂停等待人工处理"
+        },
+        { "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '登录' })\"", "desc": "点击登录" },
+        { "cmd": "playwright-cli.cmd run-code \"async page => { if (page.url().includes('/login')) throw new Error('仍停留在登录页，登录失败'); }\"", "desc": "断言已离开登录页" }
+      ]
+    }
+  ]
+}
