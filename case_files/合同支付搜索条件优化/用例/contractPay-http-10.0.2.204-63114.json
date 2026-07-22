@@ -1,0 +1,233 @@
+{
+  "baseUrl": "http://10.0.2.204:63114",
+  "notes": "合同支付搜索条件优化——乙方名称验证。覆盖：筛选区展示、模糊搜索、空状态、重置、组合搜索、maxlength、合同支付(旧)不含乙方名称、逗号整体搜索。环境变量：AI_USERNAME, AI_PASSWORD",
+  "setup": [
+    {
+      "cmd": "playwright-cli.cmd open http://10.0.2.204:63114/ --headed",
+      "desc": "启动有头浏览器，访问目标站点（将重定向到登录页）"
+    },
+    {
+      "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForURL(/login/); }\"",
+      "desc": "等待页面重定向到登录页"
+    },
+    {
+      "cmd": "playwright-cli.cmd run-code \"async page => { const cb = page.locator('.el-checkbox').filter({ hasText: '隐私政策协议' }).locator('.el-checkbox__input'); await cb.click(); }\"",
+      "desc": "勾选隐私政策协议复选框"
+    },
+    {
+      "envFill": {
+        "locator": { "by": "role", "role": "textbox", "value": "账号" },
+        "env": "AI_USERNAME",
+        "submit": false
+      },
+      "desc": "从环境变量安全填入AI测试账号"
+    },
+    {
+      "envFill": {
+        "locator": { "by": "role", "role": "textbox", "value": "请输入密码" },
+        "env": "AI_PASSWORD",
+        "submit": false
+      },
+      "desc": "从环境变量安全填入密码"
+    },
+    {
+      "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '登 录' })\"",
+      "desc": "点击登录按钮"
+    },
+    {
+      "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForURL(/index/); }\"",
+      "desc": "等待登录成功后跳转到首页"
+    },
+    {
+      "cmd": "playwright-cli.cmd goto http://10.0.2.204:63114/ContractAdmin/contractPayList",
+      "desc": "导航到合同支付列表页"
+    },
+    {
+      "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForURL(/contractPayList/); }\"",
+      "desc": "确认已进入合同支付列表页"
+    }
+  ],
+  "cleanup": [
+    {
+      "cmd": "playwright-cli.cmd close",
+      "desc": "关闭浏览器，清理会话"
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC001",
+      "name": "合同支付列表-筛选区包含乙方名称输入框",
+      "steps": [
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { await page.getByText('乙方名称').waitFor({ timeout: 8000 }); }\"",
+          "desc": "断言筛选区存在乙方名称标签"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { const input = page.getByPlaceholder('请输入乙方名称'); await input.waitFor(); const max = await input.getAttribute('maxlength'); const type = await input.getAttribute('type'); if (max !== '200') throw new Error('maxlength=' + max + ' 预期200'); if (type !== 'text') throw new Error('type=' + type + ' 预期text'); }\"",
+          "desc": "断言乙方名称输入框为纯文本输入type=text且maxlength=200"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { const labels = await page.locator('.el-form-item__label').allTextContents(); const idx = labels.findIndex(l => l.includes('乙方名称')); if (idx === -1) throw new Error('未找到乙方名称标签'); }\"",
+          "desc": "断言乙方名称标签存在于筛选区"
+        }
+      ]
+    },
+    {
+      "id": "TC002",
+      "name": "合同支付列表-乙方名称模糊搜索有匹配结果",
+      "dependsOn": ["TC001"],
+      "steps": [
+        {
+          "cmd": "playwright-cli.cmd fill \"getByPlaceholder('请输入乙方名称')\" \"有限公司\"",
+          "desc": "在乙方名称输入框中填入有限公司"
+        },
+        {
+          "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '搜索' })\"",
+          "desc": "点击搜索按钮执行模糊查询"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForTimeout(2000); const text = await page.locator('.el-pagination').textContent(); const match = text.match(/共\\s*(\\d+)\\s*条/); if (!match) throw new Error('未找到分页总条数'); const total = parseInt(match[1]); if (total === 0) throw new Error('搜索有限公司返回0条'); }\"",
+          "desc": "断言搜索返回结果数大于0模糊匹配生效"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { const val = await page.getByPlaceholder('请输入乙方名称').inputValue(); if (val !== '有限公司') throw new Error('乙方名称值=' + val + ' 预期=有限公司'); }\"",
+          "desc": "断言搜索后乙方名称输入值未丢失"
+        }
+      ]
+    },
+    {
+      "id": "TC003",
+      "name": "合同支付列表-乙方名称搜索无匹配数据空状态",
+      "dependsOn": ["TC002"],
+      "steps": [
+        {
+          "cmd": "playwright-cli.cmd fill \"getByPlaceholder('请输入乙方名称')\" \"ZZZ不存在的供应商名称XYZ\"",
+          "desc": "输入不存在的乙方名称"
+        },
+        {
+          "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '搜索' })\"",
+          "desc": "点击搜索按钮"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForTimeout(2000); await page.getByText('暂无数据').waitFor({ timeout: 8000 }); }\"",
+          "desc": "断言列表展示暂无数据空状态"
+        }
+      ]
+    },
+    {
+      "id": "TC004",
+      "name": "合同支付列表-乙方名称搜索后重置",
+      "dependsOn": ["TC003"],
+      "steps": [
+        {
+          "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '重置' })\"",
+          "desc": "点击重置按钮清空筛选条件"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForTimeout(2000); const val = await page.getByPlaceholder('请输入乙方名称').inputValue(); if (val !== '') throw new Error('乙方名称未清空=' + val); }\"",
+          "desc": "断言乙方名称输入框已被清空"
+        },
+        {
+           "cmd": "playwright-cli.cmd run-code \"async page => { const text = await page.locator('.el-pagination').textContent(); const match = text.match(/共\\s*(\\d+)\\s*条/); if (!match) throw new Error('重置后未找到分页信息'); if (parseInt(match[1]) === 0) throw new Error('重置后列表为空'); }\"",
+          "desc": "断言重置后列表恢复全量数据"
+        }
+      ]
+    },
+    {
+      "id": "TC005",
+      "name": "合同支付列表-乙方名称与其他条件组合搜索",
+      "dependsOn": ["TC004"],
+      "steps": [
+        {
+          "cmd": "playwright-cli.cmd fill \"getByPlaceholder('请输入乙方名称')\" \"有限公司\"",
+          "desc": "输入乙方名称有限公司"
+        },
+        {
+          "cmd": "playwright-cli.cmd click \"getByRole('textbox', { name: '请选择支付类型' })\"",
+          "desc": "打开支付类型下拉框"
+        },
+        {
+           "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForTimeout(500); const items = await page.getByRole('listitem').all(); for (const item of items) { const text = await item.textContent(); if (text.includes('进度款')) { await item.click(); break; } } }\"",
+          "desc": "在下拉框中选择包含进度款的选项"
+        },
+        {
+          "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '搜索' })\"",
+          "desc": "点击搜索进行组合查询"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForTimeout(2000); const text = await page.locator('.el-pagination').textContent(); if (!text.includes('共')) throw new Error('组合搜索后未找到分页信息'); }\"",
+          "desc": "断言组合搜索结果正常返回分页信息"
+        }
+      ]
+    },
+    {
+      "id": "TC006",
+      "name": "合同支付列表-乙方名称输入框maxlength验证",
+      "dependsOn": ["TC005"],
+      "steps": [
+        {
+          "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '重置' })\"",
+          "desc": "先重置所有条件"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { const max = await page.getByPlaceholder('请输入乙方名称').getAttribute('maxlength'); if (max !== '200') throw new Error('maxlength=' + max + ' 预期200'); }\"",
+          "desc": "断言前端input设置maxlength=200"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { const input = page.getByPlaceholder('请输入乙方名称'); await input.fill('A'.repeat(201)); const val = await input.inputValue(); if (val.length > 200) throw new Error('实际可输入' + val.length + '字符 预期最多200'); }\"",
+          "desc": "断言输入超过200字符时被前端截断"
+        }
+      ]
+    },
+    {
+      "id": "TC007",
+      "name": "合同支付旧列表-筛选区不含乙方名称搜索条件",
+      "dependsOn": ["TC006"],
+      "steps": [
+        {
+          "cmd": "playwright-cli.cmd click \"getByRole('menuitem', { name: '合同支付(旧)' })\"",
+          "desc": "通过侧边栏菜单切换到合同支付旧"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForURL(/contractPay/); await page.waitForTimeout(2000); }\"",
+          "desc": "等待合同支付旧页面加载"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { const labels = await page.locator('.el-form-item__label').allTextContents(); if (labels.some(l => l.includes('乙方'))) throw new Error('合同支付旧不应包含乙方名称'); }\"",
+          "desc": "断言合同支付旧筛选区不包含乙方名称标签"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { const count = await page.getByPlaceholder('请输入乙方名称').count(); if (count > 0) throw new Error('合同支付旧存在乙方名称输入框'); }\"",
+          "desc": "断言合同支付旧不存在乙方名称输入框"
+        }
+      ]
+    },
+    {
+      "id": "TC008",
+      "name": "合同支付列表-乙方名称输入逗号作为整体关键词",
+      "dependsOn": ["TC007"],
+      "steps": [
+        {
+          "cmd": "playwright-cli.cmd click \"getByRole('menuitem', { name: '合同支付' })\"",
+          "desc": "切回合同支付列表"
+        },
+        {
+          "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForURL(/contractPayList/); await page.waitForTimeout(2000); }\"",
+          "desc": "等待合同支付页面加载"
+        },
+        {
+          "cmd": "playwright-cli.cmd fill \"getByPlaceholder('请输入乙方名称')\" \"测试,逗号,关键词\"",
+          "desc": "输入包含逗号的乙方名称"
+        },
+        {
+          "cmd": "playwright-cli.cmd click \"getByRole('button', { name: '搜索' })\"",
+          "desc": "点击搜索"
+        },
+        {
+           "cmd": "playwright-cli.cmd run-code \"async page => { await page.waitForTimeout(2000); const text = await page.locator('.el-pagination').textContent(); const hasGong = text.includes('共'); const hasTiao = text.includes('条'); if (!hasGong) throw new Error('逗号搜索后未找到共字'); if (!hasTiao) throw new Error('逗号搜索后未找到条字'); }\"",
+          "desc": "断言逗号作为整体关键词搜索页面正常响应不报错"
+        }
+      ]
+    }
+  ]
+}

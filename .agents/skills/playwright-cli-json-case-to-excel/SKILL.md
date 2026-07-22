@@ -3,7 +3,7 @@ name: playwright-cli-json-case-to-excel
 description: 把 playwright-cli 的 JSON UI 自动化用例转成便于团队评审的 Excel（.xlsx）。当用户拿着一个 JSON 用例文件（如 login-http-localhost-3000.json、room-crud-testcases.json）说「转成 Excel / 生成用例评审表 / 把用例给业务/产品看 / 评审 AI 规划的步骤是否合理 / JSON 用例可视化」时，务必使用本技能。它读取 {baseUrl, notes, cases[]} 结构，输出含「计划摘要」和「用例列表」两个 sheet 的 Excel，标注每条用例的步骤数与「不确定」项供人工复核。执行前的评审环节应触发本技能。
 ---
 
-# JSON 用例转 Excel 评审表（playwright-cli-json-case-to-excel）
+# 丰匠数科 - JSON 用例转 Excel 评审表（playwright-cli-json-case-to-excel）
 
 这是 UI 自动化四技能流水线的第 2 环（评审，可选）。JSON 适合给 AI 执行，Excel 适合给人看——本技能把 JSON 用例转成结构化 Excel，让业务/产品/测试同学快速确认「AI 规划的步骤是否合理、覆盖是否到位」，评审通过再交给执行技能。
 

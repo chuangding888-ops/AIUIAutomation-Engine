@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>合同支付 — 数字建造平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+    .nav-item-active { border-bottom: 2px solid #3b82f6; color: #3b82f6; }
+    .blue-accent { color: #3b82f6; }
+    .bg-blue-accent { background-color: #3b82f6; }
+    .tag-green { background-color: #dcfce7; color: #166534; }
+    .tag-gray { background-color: #f3f4f6; color: #374151; }
+    .tag-orange { background-color: #ffedd5; color: #c2410c; }
+    .tab-active { color: #3b82f6; }
+    /* 表格紧凑化 */
+    .table-row-hover:hover { background-color: #fafbfc; }
+    /* 自定义滚动条 */
+    #contractList::-webkit-scrollbar { width: 6px; height: 6px; }
+    #contractList::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-[#f5f7fb] flex flex-col h-screen overflow-hidden">
+
+  <!-- 系统 Header -->
+  <header class="h-16 bg-white border-b border-gray-200 shrink-0">
+    <div class="h-full flex items-center justify-between px-8">
+      <div class="flex items-center gap-12">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none">
+              <path d="M20 8L5 20L20 32L35 20L20 8Z" fill="#F97316"/>
+              <path d="M20 14L11 20L20 26L29 20L20 14Z" fill="white"/>
+            </svg>
+          </div>
+          <span class="text-lg font-bold text-gray-900">数字建造平台</span>
+        </div>
+        <nav class="flex items-center gap-8">
+          <a href="#" class="text-sm text-gray-600 hover:text-gray-900 transition-colors">首页</a>
+          <a href="#" class="text-sm text-gray-600 hover:text-gray-900 transition-colors">业务中心</a>
+          <a href="#" class="text-sm text-gray-600 hover:text-gray-900 transition-colors">数字沙盘</a>
+          <a href="#" class="text-sm text-gray-600 hover:text-gray-900 transition-colors">标段看板</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-orange-400 rounded-full flex items-center justify-center">
+            <span class="text-white text-xs font-bold">多云</span>
+          </div>
+          <span class="text-sm text-gray-700">云南 云南省</span>
+        </div>
+        <button class="p-2 hover:bg-gray-100 rounded-lg" type="button">
+          <i data-lucide="search" class="w-5 h-5 text-gray-600"></i>
+        </button>
+        <button class="p-2 hover:bg-gray-100 rounded-lg relative" type="button">
+          <i data-lucide="mail" class="w-5 h-5 text-gray-600"></i>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+        </button>
+        <div class="flex items-center gap-2 cursor-pointer">
+          <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
+            <img src="https://ui-avatars.com/api/?name=Admin&background=random" alt="User" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 二级导航 Tab -->
+  <div class="h-12 bg-white border-b border-gray-200 shrink-0">
+    <div class="h-full flex items-center px-8">
+      <div class="flex items-center gap-1">
+        <button class="h-full px-4 text-sm text-gray-500 hover:text-gray-900 transition-colors flex items-center gap-2" type="button">
+          <span>合同台账</span>
+        </button>
+        <button class="h-full px-4 text-sm tab-active font-medium flex items-center gap-2 border-b-2 border-blue-500" type="button">
+          <span>合同支付</span>
+          <i data-lucide="x" class="w-4 h-4 text-blue-500 cursor-pointer"></i>
+        </button>
+        <button class="h-full px-4 text-sm text-gray-500 hover:text-gray-900 transition-colors flex items-center gap-2" type="button">
+          <span>检查类型配置</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 min-w-0 overflow-hidden p-6">
+
+    <!-- 筛选区 -->
+    <div class="bg-white border border-gray-200 rounded-lg shadow-sm">
+      <div class="p-6">
+        <!-- 11个搜索条件（3列网格） -->
+        <div id="filterArea" class="grid grid-cols-3 gap-x-6 gap-y-4">
+          <!-- 1. 合同名称 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">合同名称</label>
+            <select class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white">
+              <option>请选择合同</option>
+            </select>
+          </div>
+          <!-- 2. 申请日期 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">申请日期</label>
+            <div class="flex items-center gap-2">
+              <input type="text" placeholder="开始日期" class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" />
+              <span class="text-gray-400">-</span>
+              <input type="text" placeholder="结束日期" class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" />
+            </div>
+          </div>
+          <!-- 3. 状态 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">状态</label>
+            <select class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white">
+              <option>请选择状态</option>
+              <option>已归档</option>
+              <option>审核中</option>
+              <option>待支付</option>
+              <option>已支付</option>
+            </select>
+          </div>
+          <!-- 4. 支付类型 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">支付类型</label>
+            <select class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white">
+              <option>请选择支付类型</option>
+              <option>服务类进度款</option>
+              <option>服务类进度款补录</option>
+              <option>工程预付款</option>
+              <option>工程进度款</option>
+            </select>
+          </div>
+          <!-- 5. 支付编号 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">支付编号</label>
+            <input type="text" placeholder="请输入支付编号" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+          <!-- 6. 合同类型 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">合同类型</label>
+            <select class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white">
+              <option>请选择合同类型</option>
+              <option>服务类</option>
+              <option>工程类</option>
+              <option>材料设备类</option>
+            </select>
+          </div>
+          <!-- 7. 乙方名称 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">乙方名称</label>
+            <input type="text" placeholder="请输入乙方名称" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+          <!-- 8. 发起人 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">发起人</label>
+            <input type="text" placeholder="请输入发起人" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+          <!-- 9. 本期实际支付金额 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">本期实际支付金额</label>
+            <input type="text" placeholder="请输入本期实际支付金额" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+          <!-- 10. 审核完成时间 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">审核完成时间</label>
+            <div class="flex items-center gap-2">
+              <input type="text" placeholder="开始日期" class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" />
+              <span class="text-gray-400">-</span>
+              <input type="text" placeholder="结束日期" class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" />
+            </div>
+          </div>
+          <!-- 11. 支付内容 -->
+          <div class="space-y-1">
+            <label class="text-xs text-gray-500">支付内容</label>
+            <input type="text" placeholder="请输入支付内容" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+        </div>
+        <!-- 操作按钮行 -->
+        <div class="mt-4 flex items-center justify-end gap-3">
+          <button id="btnToggleFilter" class="text-sm text-blue-500 flex items-center gap-1 hover:underline" type="button">
+            <span>收起筛选</span>
+            <i data-lucide="chevron-up" class="w-4 h-4"></i>
+          </button>
+          <button class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors text-sm" type="button">搜索</button>
+          <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors text-sm" type="button">重置</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 列表区 -->
+    <div class="mt-5 bg-white border border-gray-200 rounded-lg shadow-sm flex flex-col" style="height: calc(100vh - 360px);">
+      <!-- 工具栏 -->
+      <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+        <div></div>
+        <div class="flex items-center gap-3">
+          <button class="px-4 py-2 border border-blue-400 text-blue-500 rounded-md hover:bg-blue-50 transition-colors text-sm flex items-center gap-2" type="button">
+            <span>批量操作</span>
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </button>
+          <button class="px-4 py-2 border border-blue-400 text-blue-500 rounded-md hover:bg-blue-50 transition-colors text-sm flex items-center gap-2" type="button">
+            <span>申请计量支付</span>
+          </button>
+          <button class="p-2 hover:bg-gray-100 rounded-lg" type="button">
+            <i data-lucide="settings" class="w-5 h-5 text-gray-600"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 合同-支付层级列表 -->
+      <div id="contractList" class="flex-1 overflow-auto">
+
+        <!-- 合同行1：飞行校验费（已展开） -->
+        <div class="border-b border-gray-200">
+          <div class="px-6 py-4 flex items-center justify-between hover:bg-gray-50 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="font-semibold text-gray-900 text-sm">飞行校验费</span>
+              <span class="px-2 py-0.5 text-xs rounded tag-gray">服务类</span>
+            </div>
+            <div class="flex items-center gap-6">
+              <span class="text-sm text-gray-500">累计实付金额：<span class="text-gray-900 font-medium">147660.00</span> 元</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400"></i>
+            </div>
+          </div>
+          <!-- 子表：支付明细 -->
+          <div class="border-t border-gray-100 bg-[#fafbfc]">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-gray-500">
+                  <th class="text-center px-6 py-3 font-normal w-10">
+                    <input type="checkbox" class="w-4 h-4 rounded border-gray-300 cursor-pointer" />
+                  </th>
+                  <th class="text-left px-3 py-3 font-normal">支付编号</th>
+                  <th class="text-left px-3 py-3 font-normal">支付内容</th>
+                  <th class="text-left px-3 py-3 font-normal">支付类型</th>
+                  <th class="text-left px-3 py-3 font-normal">申请日期</th>
+                  <th class="text-right px-3 py-3 font-normal">实付金额</th>
+                  <th class="text-left px-3 py-3 font-normal">状态</th>
+                  <th class="text-left px-3 py-3 font-normal">当前节点</th>
+                  <th class="text-left px-3 py-3 font-normal w-40">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-t border-gray-100 table-row-hover">
+                  <td class="text-center px-6 py-3">
+                    <input type="checkbox" class="w-4 h-4 rounded border-gray-300 cursor-pointer" />
+                  </td>
+                  <td class="px-3 py-3 text-gray-500 font-mono text-xs">KMGK202505-JLZF-0001</td>
+                  <td class="px-3 py-3 text-gray-800">补录流程（根据空管的付款通知，现支付校飞费）</td>
+                  <td class="px-3 py-3 text-gray-600">服务类进度款补录</td>
+                  <td class="px-3 py-3 text-gray-600">2025-08-29</td>
+                  <td class="px-3 py-3 text-right text-gray-900 font-medium text-green-600">147,660.00</td>
+                  <td class="px-3 py-3">
+                    <span class="px-2 py-0.5 text-xs rounded tag-green">已归档</span>
+                  </td>
+                  <td class="px-3 py-3 text-gray-600">/</td>
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-2">
+                      <button class="text-blue-500 hover:underline text-sm" type="button">详情</button>
+                      <button class="text-blue-500 hover:underline text-sm" type="button">编辑</button>
+                      <button class="text-gray-400 hover:text-gray-600" type="button">
+                        <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 合同行2 -->
+        <div class="border-b border-gray-200">
+          <div class="px-6 py-4 flex items-center justify-between hover:bg-gray-50 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="font-semibold text-gray-900 text-sm">飞行区详细勘察林地区域施工便道项目临时占用林地补偿协议</span>
+              <span class="px-2 py-0.5 text-xs rounded tag-gray">服务类</span>
+            </div>
+            <div class="flex items-center gap-6">
+              <span class="text-sm text-gray-500">累计实付金额：<span class="text-gray-900 font-medium">3,532,950.00</span> 元</span>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 合同行3 -->
+        <div class="border-b border-gray-200">
+          <div class="px-6 py-4 flex items-center justify-between hover:bg-gray-50 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="font-semibold text-gray-900 text-sm">飞行区详细勘察林地区域施工便道项目临时占用林地补偿协议</span>
+              <span class="px-2 py-0.5 text-xs rounded tag-gray">服务类</span>
+            </div>
+            <div class="flex items-center gap-6">
+              <span class="text-sm text-gray-500">累计实付金额：<span class="text-gray-900 font-medium">98,370.00</span> 元</span>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 合同行4 -->
+        <div class="border-b border-gray-200">
+          <div class="px-6 py-4 flex items-center justify-between hover:bg-gray-50 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="font-semibold text-gray-900 text-sm">飞行区详细勘察临时用地（林地）报件编制及报批服务合同</span>
+              <span class="px-2 py-0.5 text-xs rounded tag-gray">服务类</span>
+            </div>
+            <div class="flex items-center gap-6">
+              <span class="text-sm text-gray-500">累计实付金额：<span class="text-gray-900 font-medium">387,800.00</span> 元</span>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 合同行5 -->
+        <div class="border-b border-gray-200">
+          <div class="px-6 py-4 flex items-center justify-between hover:bg-gray-50 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="font-semibold text-gray-900 text-sm">飞行区详细勘察 林地区域施工便道项目临时占用林地补偿协议</span>
+              <span class="px-2 py-0.5 text-xs rounded tag-gray">服务类</span>
+            </div>
+            <div class="flex items-center gap-6">
+              <span class="text-sm text-gray-500">累计实付金额：<span class="text-gray-900 font-medium">1,321,485.00</span> 元</span>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 分页区 -->
+      <div class="p-4 border-t border-gray-200 flex items-center justify-between">
+        <div class="text-sm text-gray-500">共 2468 条</div>
+        <div class="flex items-center gap-2">
+          <button class="px-2 py-1.5 text-gray-400 rounded-md cursor-not-allowed" disabled type="button">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button class="px-3 py-1.5 bg-blue-500 text-white rounded-md text-sm">1</button>
+          <button class="px-3 py-1.5 border border-gray-300 text-gray-600 rounded-md hover:bg-gray-50 text-sm">2</button>
+          <button class="px-3 py-1.5 border border-gray-300 text-gray-600 rounded-md hover:bg-gray-50 text-sm">3</button>
+          <button class="px-3 py-1.5 border border-gray-300 text-gray-600 rounded-md hover:bg-gray-50 text-sm">4</button>
+          <button class="px-3 py-1.5 border border-gray-300 text-gray-600 rounded-md hover:bg-gray-50 text-sm">5</button>
+          <button class="px-3 py-1.5 border border-gray-300 text-gray-600 rounded-md hover:bg-gray-50 text-sm">6</button>
+          <span class="px-2 text-gray-400 text-sm">...</span>
+          <button class="px-3 py-1.5 border border-gray-300 text-gray-600 rounded-md hover:bg-gray-50 text-sm">247</button>
+          <button class="px-2 py-1.5 border border-gray-300 text-gray-600 rounded-md hover:bg-gray-50" type="button">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <select class="ml-3 px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white">
+            <option>10条/页</option>
+            <option>20条/页</option>
+            <option>50条/页</option>
+          </select>
+          <div class="ml-4 flex items-center gap-2">
+            <span class="text-sm text-gray-500">前往</span>
+            <input type="number" min="1" value="1" class="w-16 px-2 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-center" />
+            <span class="text-sm text-gray-500">页</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 浮动菜单按钮 -->
+  <button class="fixed bottom-10 right-10 w-14 h-14 bg-blue-500 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-blue-600 transition-all hover:scale-110" type="button">
+    <i data-lucide="menu" class="w-6 h-6"></i>
+  </button>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

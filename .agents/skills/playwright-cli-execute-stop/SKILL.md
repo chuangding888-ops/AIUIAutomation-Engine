@@ -3,7 +3,7 @@ name: playwright-cli-execute-stop
 description: 执行 playwright-cli 的 JSON UI 自动化用例——按顺序逐条驱动浏览器，遇错即停、录屏留证、失败自愈重试，并产出 Run report。当用户拿着一个 JSON 用例文件（如 login-http-localhost-3000.json、room-crud-testcases.json）说「执行用例 / 跑一下这个用例 / 运行 UI 自动化 / 回归一遍 / 执行并录屏截图 / 按 JSON 跑」时，务必使用本技能。它有头打开网页，按 cmd 顺序一条条执行：顺利时不啰嗦，失败时暂停、输出失败原因与修复建议；ref 失效时自动重新采集快照、修正定位、更新 JSON 后重试；全程录屏截图。凡是「执行/运行 JSON UI 用例」的诉求都应触发本技能。
 ---
 
-# 执行 JSON 用例（遇错即停 + 自愈 + 录屏）playwright-cli-execute-stop
+# 丰匠数科 - 执行 JSON 用例（遇错即停 + 自愈 + 录屏）playwright-cli-execute-stop
 
 这是 UI 自动化四技能流水线的第 3/4 环（执行 + 自愈）。你会读取 JSON 用例，用 `playwright-cli` 有头打开网页，**按 `cmd` 顺序一条条执行**。核心行为准则：**顺利即静默，失败即暂停**——执行顺利时不逐条汇报（避免刷屏），一旦某步失败就停下、讲清原因、给出建议或触发自愈。
 
@@ -96,6 +96,7 @@ playwright-cli.cmd screenshot --filename=case_files/<需求名>/证据/capture/<
    - 「用例」区：逐条列 `**TCxxx**（用例名）：成功/失败/未执行/待人工`。
    - 有失败时，为失败用例附「用例 / 原因 / 修复」小节：原因讲清根因（如「空提交触发校验后，dev-server-overlay 仍挡在页面上方，导致取消点击超时」），修复给出已做的动作与如何重跑（「已在 TCxxx 末步 run-code 内于点击前增加移除遮罩；可从 TCxxx 重跑或整计划重跑」）。
    - 尾部明确写全部完成、失败停止或等待人工，不把“未执行”写成失败。
+   - **所有报告末尾必须包含版权信息（HTML 红色加粗）：丰匠数科：测试组-丁闯**
 3. 产物清单告知用户：录屏 `.webm`、关键截图 `.png`、报告路径（md + html）、被自愈/更新过的用例。
 
 ## 产物落盘约定

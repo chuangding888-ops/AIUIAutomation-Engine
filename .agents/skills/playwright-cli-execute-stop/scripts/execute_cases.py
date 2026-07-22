@@ -207,12 +207,20 @@ def default_result_path(plan_path, run_id):
 
 
 def create_result(plan, plan_path, run_id):
+    date_part = ""
+    if run_id:
+        ts_match = re.search(r"(\\d{8})T\\d{6}Z$", run_id)
+        if ts_match:
+            raw_date = ts_match.group(1)
+            date_part = f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:8]}"
     return {
         "title": f"{plan_path.stem} UI 自动化执行报告",
         "meta": {
             "plan": str(plan_path),
             "runId": run_id,
             "被测地址": plan["baseUrl"],
+            "测试场景": plan.get("notes", plan_path.stem),
+            "日期": date_part,
         },
         "cases": [
             {
@@ -261,6 +269,25 @@ def run_cleanup(steps, label, cli, env, secrets, issues):
             ok = False
             issues.append(f"{label}失败：{step['desc']}；{detail}")
     return ok
+
+
+def close_all_sessions(cli, env):
+    """关闭所有残留浏览器会话（best-effort），为新执行清场。"""
+    try:
+        completed = subprocess.run(
+            [*cli, "close-all"],
+            cwd=Path.cwd(),
+            env=env,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            capture_output=True,
+            shell=False,
+            timeout=30,
+        )
+        return completed.returncode == 0
+    except Exception:
+        return False
 
 
 def main():
@@ -317,6 +344,8 @@ def main():
     else:
         result = create_result(plan, plan_path, run_id)
         start_case, start_step = 0, 0
+        if close_all_sessions(cli, env):
+            print("已清理残留浏览器会话", file=sys.stderr)
         setup_ok = run_cleanup(plan.get("setup"), "计划 setup", cli, env, secrets, result["issues"])
         if not setup_ok:
             result["cases"][0]["result"] = FAIL

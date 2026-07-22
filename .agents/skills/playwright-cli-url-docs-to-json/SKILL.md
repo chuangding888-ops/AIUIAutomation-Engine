@@ -3,7 +3,7 @@ name: playwright-cli-url-docs-to-json
 description: 页面探索并生成结构化 JSON UI 自动化用例。当用户提供一个页面 URL（可选附带需求文档 / 功能测试用例），希望「探索页面 / 生成 UI 自动化用例 / 生成 playwright-cli 用例 / 把页面转成可执行 JSON 用例 / 规划回归用例」时，务必使用本技能。它用 playwright-cli 有头打开页面、逐屏采集无障碍快照（非视觉识别），基于 DOM 语义树把每一步落成 `{cmd, desc}`，产出可被 playwright-cli-execute-stop 执行的 JSON 用例文件。凡是涉及「页面 URL → 用例」「探索弹窗/下拉/多表单/CRUD 并生成用例」的诉求都应触发本技能，即使用户没有明确说「JSON」。
 ---
 
-# 页面探索 & 生成 JSON 用例（playwright-cli-url-docs-to-json）
+# 丰匠数科 - 页面探索 & 生成 JSON 用例（playwright-cli-url-docs-to-json）
 
 这是 UI 自动化四技能流水线的第 1 环（探索 → 生成 → 评审 → 执行 → 自愈）。目标：**让 AI 基于语义树读懂页面，而不是靠截图猜页面**。你会用 `playwright-cli` 真实打开页面、逐屏采集无障碍快照，把「用户操作序列」翻译成结构化 JSON 用例，交给下游技能评审与执行。
 

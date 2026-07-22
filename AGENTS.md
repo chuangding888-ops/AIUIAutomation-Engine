@@ -4,7 +4,7 @@
 
 ## 项目定位
 
-**AIUIAuto-Engine** 是一套基于 **Codex + Playwright CLI + 无障碍语义树 + Skills** 的 Web UI 自动化流水线。
+**丰匠数科 fjsk-delivery-test-agent-ui-automation-engine** 是一套基于 **Codex + Playwright CLI + 无障碍语义树 + Skills** 的 Web UI 自动化流水线。
 
 标准链路：**探索 → 生成 JSON 用例 → Excel 评审（可选）→ 执行 → 自愈与报告**。
 

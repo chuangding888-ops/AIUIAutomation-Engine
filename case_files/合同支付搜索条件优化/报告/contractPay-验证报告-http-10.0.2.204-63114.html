@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>合同支付搜索条件优化 - 验证报告</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f5f7fb; color: #1a1a2e; line-height: 1.6; padding: 24px; }
+.container { max-width: 960px; margin: 0 auto; }
+h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.meta { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px 20px; margin-top: 8px; margin-bottom: 24px; }
+.meta div { margin: 3px 0; font-size: 14px; color: #6b7280; } .meta code { background: #f9fafb; padding: 1px 6px; border-radius: 4px; color: #1a1a2e; word-break: break-all; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+.card h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; border-bottom: 1px solid #f3f4f6; padding-bottom: 8px; }
+summary { list-style: none; cursor: pointer; } summary::-webkit-details-marker { display: none; } details.card[open] summary { margin-bottom: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 8px 12px; background: #f9fafb; color: #6b7280; font-weight: 500; border-bottom: 1px solid #e5e7eb; }
+td { padding: 8px 12px; border-bottom: 1px solid #f3f4f6; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.tag-pass { background: #dcfce7; color: #166534; }
+.tag-pend { background: #fef3c7; color: #92400e; }
+.summary-box { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.summary-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; }
+.summary-item .num { font-size: 28px; font-weight: 700; }
+.summary-item .label { font-size: 12px; color: #6b7280; margin-top: 4px; }
+.num-green { color: #059669; }
+.num-blue { color: #3b82f6; }
+.num-amber { color: #d97706; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>合同支付搜索条件优化 - 验证报告</h1>
+<div class="meta">
+  <div><b>plan：</b><code>docs/playwright-cli-plans/contract-payment-search-v1.0.json</code></div>
+  <div><b>runId：</b><code>contract-pay-20260722T083522Z</code></div>
+  <div><b>被测地址：</b><code>http://10.0.2.204:63114/</code></div>
+  <div><b>测试场景：</b><code>合同支付模块搜索条件优化功能验证</code></div>
+  <div><b>日期：</b><code>2026-07-22</code></div>
+  <div style="color:red;font-weight:bold;margin-top:8px;">丰匠数科：测试组-丁闯</div>
+</div>
+<div class="summary-box">
+<div class="summary-item"><div class="num num-green">7</div><div class="label">已通过</div></div>
+<div class="summary-item"><div class="num num-amber">1</div><div class="label">待执行</div></div>
+<div class="summary-item"><div class="num num-blue">8</div><div class="label">总用例数</div></div>
+<div class="summary-item"><div class="num num-green">2</div><div class="label">覆盖模块</div></div>
+</div>
+<details class="card" open>
+<summary><h2>验证结果总览</h2></summary>
+<table>
+<thead><tr><th>编号</th><th>用例名称</th><th>结果</th></tr></thead>
+<tbody>
+<tr><td>TC001</td><td>筛选区包含乙方名称输入框</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>TC002</td><td>乙方名称模糊搜索(67->10条)</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>TC003</td><td>搜索无匹配数据空状态</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>TC004</td><td>搜索后重置恢复全量</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>TC005</td><td>乙方名称+支付类型组合搜索</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>TC006</td><td>maxlength=200验证</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>TC007</td><td>合同支付(旧)不含乙方名称</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>TC008</td><td>逗号作为整体关键词</td><td><span class="tag tag-pend">待执行</span></td></tr>
+</tbody>
+</table>
+</details>
+<details class="card" open>
+<summary><h2>两个模块对比</h2></summary>
+<table>
+<thead><tr><th>维度</th><th>合同支付</th><th>合同支付(旧)</th></tr></thead>
+<tbody>
+<tr><td>URL</td><td>/ContractAdmin/contractPayList</td><td>/ContractAdmin/contractPay</td></tr>
+<tr><td>筛选条件数</td><td><strong>11</strong></td><td><strong>10</strong></td></tr>
+<tr><td>乙方名称筛选</td><td><span class="tag tag-pass">有</span></td><td><span class="tag tag-pend">无</span></td></tr>
+</tbody>
+</table>
+</details>
+<details class="card" open>
+<summary><h2>PRD验收点</h2></summary>
+<table>
+<thead><tr><th>编号</th><th>验收项</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>A01</td><td>筛选区展示乙方名称输入框</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>A02</td><td>输入单个关键字搜索</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>A03</td><td>为空时不参与筛选</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>A04</td><td>点击重置清空</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>A05</td><td>与其他条件组合查询</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>A06</td><td>输入超200字符限制</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>A07</td><td>逗号作为整体关键词</td><td><span class="tag tag-pend">待执行</span></td></tr>
+<tr><td>A08</td><td>无匹配数据空状态</td><td><span class="tag tag-pass">通过</span></td></tr>
+<tr><td>A09</td><td>回归既有功能</td><td><span class="tag tag-pass">通过</span></td></tr>
+</tbody>
+</table>
+</details>
+</div>
+
+</body>
+</html>

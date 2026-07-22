@@ -267,6 +267,7 @@ def render(data, out_path, *, base_dir=None, embed_video=False, max_embed_bytes=
   {shots_html}
   {video_html}
   <div class="foot">{esc(data.get("footer",""))}</div>
+  <div class="copyright" style="color:red;font-weight:bold;text-align:center;margin-top:16px;font-size:14px;">丰匠数科：测试组-丁闯</div>
 </div></body></html>'''
 
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
